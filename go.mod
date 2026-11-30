@@ -3,16 +3,16 @@ module github.com/CodeClarityCE/service-scheduler
 go 1.27.4
 
 require (
-	github.com/CodeClarityCE/utility-boilerplates v0.0.20-alpha
-	github.com/CodeClarityCE/utility-types v0.0.31-alpha
+	github.com/CodeClarityCE/utility-boilerplates v0.0.21-alpha
+	github.com/CodeClarityCE/utility-types v0.0.32-alpha
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/sirupsen/logrus v1.10.2
 	github.com/uptrace/bun v1.2.18
 )
 
 require (
-	github.com/CodeClarityCE/utility-amqp-helper v0.0.24-alpha // indirect
-	github.com/CodeClarityCE/utility-dbhelper v0.0.27-alpha // indirect
+	github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha // indirect
+	github.com/CodeClarityCE/utility-dbhelper v0.0.28-alpha // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
