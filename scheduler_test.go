@@ -423,3 +423,21 @@ func TestTwoTicksForOneDueTimeCreateOneRun(t *testing.T) {
 		t.Errorf("want 1 message, got %d", n)
 	}
 }
+
+func TestNewRunDropsTheBackendProgressKeys(t *testing.T) {
+	scheduled := ScheduledAnalysis{Config: map[string]any{
+		"js-sbom":                     map[string]any{"branch": "main"},
+		"package_imports_done":        map[string]any{"JS": "2026-12-01T00:00:00Z"},
+		"package_follower_started_on": "2026-12-01T00:00:00Z",
+		"package_import_resends":      float64(2),
+	}}
+
+	run := newRun(scheduled, time.Now())
+
+	if len(run.Config) != 1 || run.Config["js-sbom"] == nil {
+		t.Fatalf("run config = %v, want only the plugin options", run.Config)
+	}
+	if len(scheduled.Config) != 4 {
+		t.Errorf("the scheduled analysis config was changed: %v", scheduled.Config)
+	}
+}
