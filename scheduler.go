@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/CodeClarityCE/utility-boilerplates"
@@ -204,12 +205,28 @@ func (s *SchedulerService) claimAndCreateRun(ctx context.Context, analysis Sched
 	return runID, claimed, insertErr, nil
 }
 
+// progressKeys are config keys the dispatcher and package follower write while an
+// analysis runs; a new run must start without them.
+var progressKeys = []string{"package_imports_done", "package_follower_started_on", "package_import_resends"}
+
+// pluginOptions copies a config without the backend's progress keys.
+func pluginOptions(config map[string]any) map[string]any {
+	if config == nil {
+		return nil
+	}
+	options := maps.Clone(config)
+	for _, key := range progressKeys {
+		delete(options, key)
+	}
+	return options
+}
+
 // newRun copies a scheduled analysis into a new one-time run.
 func newRun(analysis ScheduledAnalysis, now time.Time) ScheduledAnalysis {
 	once := "once"
 	return ScheduledAnalysis{
 		CreatedOn:      now,
-		Config:         analysis.Config,
+		Config:         pluginOptions(analysis.Config),
 		Stage:          0,
 		Status:         string(codeclarity.REQUESTED),
 		Steps:          analysis.Steps,
@@ -248,7 +265,7 @@ func (s *SchedulerService) sendAnalysisMessage(analysis ScheduledAnalysis, runID
 		"project_id":      analysis.ProjectID,
 		"integration_id":  analysis.IntegrationID,
 		"organization_id": analysis.OrganizationID,
-		"config":          analysis.Config,
+		"config":          pluginOptions(analysis.Config),
 	}
 
 	body, err := json.Marshal(message)
